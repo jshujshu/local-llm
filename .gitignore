@@ -1,9 +1,17 @@
-# local files
-__pycache__
-.venv
-highlight
-snapshots
-qdrant_storage
-storage
+# secrets
+.env
+
+# downloaded binaries and models (fetched and verified by scripts/setup.py)
+llama.cpp/
+models/
+downloads/
+*.part
+
+# runtime data
+qdrant_storage/
+src/storage/
 *.log
-qdrant/
+
+# python
+.venv/
+__pycache__/

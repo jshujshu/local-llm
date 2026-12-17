@@ -1,27 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAGbot Chat</title>
-  <script src="marked.min.js"></script>
-  <script>
-    // Security: override the marked HTML renderer to drop raw HTML blocks.
-    // This prevents XSS from LLM output containing script or img tags,
-    // or other executable HTML — including indirect prompt injection payloads
-    // that may have been stored in the vector database.
-    // Markdown formatting (bold, code, lists, headings) is unaffected.
-    (function securizeMarked() {
-      const renderer = new marked.Renderer();
-      // Drop raw HTML blocks entirely (e.g. script/style tags in LLM output)
-      renderer.html = function() { return ''; };
-      marked.setOptions({ renderer });
-    })();
-  </script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
-    
-    :root {
+:root {
       --bg-color: #0b0c10;
       --card-bg: rgba(22, 26, 37, 0.65);
       --border-color: rgba(255, 255, 255, 0.08);
@@ -39,9 +16,9 @@
       scrollbar-width: thin;
       scrollbar-color: #3b3d52 transparent;
     }
-    
+
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       margin: 0;
       padding: 0;
       background-color: var(--bg-color);
@@ -82,7 +59,7 @@
       border-bottom: 1px solid var(--border-color);
       background: rgba(15, 18, 27, 0.4);
     }
-    
+
     .brand-title {
       font-size: 20px;
       font-weight: 700;
@@ -104,7 +81,7 @@
       align-items: center;
       gap: 20px;
     }
-    
+
     /* Dropdown and Controls */
     select {
       background-color: rgba(30, 36, 53, 0.8);
@@ -123,7 +100,7 @@
       border-color: var(--accent-color);
       box-shadow: 0 0 10px rgba(99, 102, 241, 0.25);
     }
-    
+
     /* Toggle Switch Container */
     .switch-container {
       display: flex;
@@ -231,7 +208,7 @@
     .msg p:last-child {
       margin-bottom: 0;
     }
-    
+
     .msg pre {
       background: rgba(7, 8, 12, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -240,16 +217,16 @@
       overflow-x: auto;
       margin: 12px 0;
     }
-    
+
     .msg code {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
       font-size: 13.5px;
       background: rgba(255, 255, 255, 0.06);
       padding: 2px 6px;
       border-radius: 4px;
       color: #ff79c6;
     }
-    
+
     .msg pre code {
       background: transparent;
       padding: 0;
@@ -282,7 +259,7 @@
       background: rgba(15, 18, 27, 0.5);
       align-items: center;
     }
-    
+
     input { 
       flex-grow: 1;
       padding: 16px 24px;
@@ -294,17 +271,17 @@
       outline: none;
       transition: all 0.3s ease;
     }
-    
+
     input:focus {
       border-color: var(--accent-color);
       background-color: rgba(255, 255, 255, 0.07);
       box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
     }
-    
+
     input::placeholder {
       color: var(--text-muted);
     }
-    
+
     button { 
       background: var(--primary-gradient);
       color: white;
@@ -320,7 +297,7 @@
       align-items: center;
       gap: 8px;
     }
-    
+
     button:hover { 
       transform: translateY(-2px);
       box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
@@ -329,7 +306,7 @@
     button:active {
       transform: translateY(0);
     }
-    
+
     #new-chat-btn {
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid rgba(239, 68, 68, 0.3);
@@ -345,18 +322,18 @@
       gap: 6px;
       transition: all 0.2s ease;
     }
-    
+
     #new-chat-btn:hover {
       background: rgba(239, 68, 68, 0.25);
       border-color: rgba(239, 68, 68, 0.5);
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.15);
       transform: translateY(-1px);
     }
-    
+
     #new-chat-btn:active {
       transform: translateY(0);
     }
-    
+
     /* Scrollbar styling */
     #chat::-webkit-scrollbar {
       width: 6px;
@@ -387,204 +364,11 @@
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-4px); }
     }
-  </style>
-</head>
 
-<body>
-
-<div id="app-container">
-  <div id="header">
-    <h2 class="brand-title"><span>🤖</span> RAGbot Console</h2>
-    
-    <div class="top-controls">
-      <button id="new-chat-btn" onclick="newChat()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-          <line x1="10" y1="11" x2="10" y2="17"></line>
-          <line x1="14" y1="11" x2="14" y2="17"></line>
-        </svg>
-        Clear Chat
-      </button>
-      <select id="model-select">
-        <option value="">Loading models...</option>
-      </select>
-      
-      <div class="switch-container" onclick="toggleRagCheckbox()">
-        <span id="rag-label">RAG Mode</span>
-        <label class="switch" onclick="event.stopPropagation()">
-          <input type="checkbox" id="use-rag" checked onchange="updateRagLabel()">
-          <span class="slider"></span>
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <div id="chat"></div>
-
-  <div id="controls">
-    <input id="input" placeholder="Type a message or query..." autocomplete="off" />
-    <button onclick="send()">
-      Send
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-      </svg>
-    </button>
-  </div>
-</div>
-
-<script>
-let SESSION_ID = localStorage.getItem("session_id") || crypto.randomUUID();
-localStorage.setItem("session_id", SESSION_ID);
-
-async function newChat() {
-  if (confirm("Are you sure you want to clear this chat and start a new session?")) {
-    try {
-      await fetch(`/history/${SESSION_ID}`, { method: "DELETE" });
-    } catch (error) {
-      console.error("Failed to delete session history on server:", error);
-    }
-    SESSION_ID = crypto.randomUUID();
-    localStorage.setItem("session_id", SESSION_ID);
-    chat.innerHTML = "";
-  }
+#model-name {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
 }
-
-const chat = document.getElementById("chat");
-const inputField = document.getElementById("input");
-
-inputField.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    event.preventDefault(); 
-    send();                 
-  }
-});
-
-function toggleRagCheckbox() {
-  const checkbox = document.getElementById("use-rag");
-  checkbox.checked = !checkbox.checked;
-  updateRagLabel();
-}
-
-function updateRagLabel() {
-  const checkbox = document.getElementById("use-rag");
-  const label = document.getElementById("rag-label");
-  if (checkbox.checked) {
-    label.classList.add("active");
-  } else {
-    label.classList.remove("active");
-  }
-}
-
-// Fetch active model list from FastAPI server
-async function loadModels() {
-  const select = document.getElementById("model-select");
-  try {
-    const res = await fetch("/models");
-    if (!res.ok) throw new Error("Status " + res.status);
-    const data = await res.json();
-    
-    select.innerHTML = "";
-    data.models.forEach(model => {
-      const option = document.createElement("option");
-      option.value = model;
-      option.textContent = model;
-      if (model === data.default) {
-        option.selected = true;
-      }
-      select.appendChild(option);
-    });
-  } catch (error) {
-    console.error("Error loading model list:", error);
-    select.innerHTML = '<option value="">Offline / Server Not Connected</option>';
-  }
-}
-
-// Fetch previous chat history if it exists
-async function loadHistory() {
-  try {
-    const res = await fetch(`/history/${SESSION_ID}`);
-    if (!res.ok) return;
-    const history = await res.json();
-    history.forEach(msg => {
-      addMessage(msg.role, msg.content, false);
-    });
-  } catch (error) {
-    console.error("Failed to load history:", error);
-  }
-}
-
-function addMessage(role, text, animate = true) {
-  const div = document.createElement("div");
-  div.className = `msg ${role}`;
-  if (!animate) {
-    div.style.animation = 'none';
-  }
-  
-  if (role === "user") {
-    div.textContent = text;
-  } else {
-    div.innerHTML = marked.parse(text || "");
-  }
-  
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-  return div;
-}
-
-async function send() {
-  const question = inputField.value.trim();
-  const selectedModel = document.getElementById("model-select").value;
-  const useRag = document.getElementById("use-rag").checked;
-  
-  if (!question) return;
-  inputField.value = "";
-
-  addMessage("user", question);
-
-  const assistantDiv = addMessage("assistant", "...");
-
-  try {
-    const res = await fetch("/chat", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        question: question,
-        session_id: SESSION_ID,
-        model: selectedModel,
-        use_rag: useRag
-      })
-    });
-
-    if (!res.ok) throw new Error("Server error: " + res.status);
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let fullAssistantMessage = ""; 
-
-    // Clear loading ellipsis
-    assistantDiv.innerHTML = "";
-
-    while (true) {
-      const {value, done} = await reader.read();
-      if (done) break;
-
-      const chunk = decoder.decode(value, {stream: true});
-      fullAssistantMessage += chunk;
-      assistantDiv.innerHTML = marked.parse(fullAssistantMessage);
-      chat.scrollTop = chat.scrollHeight;
-    }
-  } catch (error) {
-    console.error("Error communicating with backend:", error);
-    assistantDiv.innerHTML = "<em>Error: Failed to connect or generate response. Check backend server console.</em>";
-  }
-}
-
-// Initialization
-updateRagLabel();
-loadModels().then(loadHistory);
-</script>
-
-</body>
-</html>

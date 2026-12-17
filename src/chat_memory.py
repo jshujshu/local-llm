@@ -2,7 +2,8 @@ import os
 import json
 from collections import deque, OrderedDict
 
-STORAGE_DIR = os.path.join(os.path.dirname(__file__), "storage")
+from config import STORAGE_DIR
+
 os.makedirs(STORAGE_DIR, exist_ok=True)
 
 # Security: cap total in-memory sessions to prevent RAM exhaustion from

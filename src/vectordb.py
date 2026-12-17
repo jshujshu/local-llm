@@ -3,12 +3,14 @@
 from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance
 from typing import List, Dict, Any, Optional
-from config import QDRANT_HOST, QDRANT_PORT
+from config import QDRANT_HOST, QDRANT_PORT, QDRANT_API_KEY
 
-# connect qdrant
+# connect qdrant (loopback only; API key required by the server)
 client = QdrantClient(
     host=QDRANT_HOST,
     port=QDRANT_PORT,
+    api_key=QDRANT_API_KEY or None,
+    https=False,
     prefer_grpc=False
 )
 

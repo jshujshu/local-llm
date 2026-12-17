@@ -1,0 +1,23 @@
+[project]
+name = "local-llm"
+version = "2.0.0"
+description = "Private, local RAG chat: llama.cpp inference, Granite embeddings, Qdrant, all on loopback"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.120",
+    "uvicorn>=0.38",
+    "pydantic>=2.12",
+    "httpx>=0.28",
+    "slowapi>=0.1.9",
+    "qdrant-client>=1.15,<2",
+    "sentence-transformers>=5.1",
+    "transformers>=4.57",
+]
+
+[tool.uv]
+package = false
+# Supply-chain guard: only resolve package versions published at least two
+# weeks before the lock was made, so a freshly hijacked release can't slip in.
+exclude-newer = "2026-12-02T00:00:00Z"

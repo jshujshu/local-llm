@@ -1,10 +1,10 @@
 import re
 from transformers import AutoTokenizer
-from config import CHUNK_SIZE, CHUNK_OVERLAP_SENTENCE, EMBEDDING_MODEL
+from config import CHUNK_SIZE, CHUNK_OVERLAP_SENTENCE, EMBEDDING_MODEL, EMBEDDING_REVISION
 
 # Load only the tokenizer (not model weights) — uses the locally-cached files.
 # No network calls are made when HF_HUB_OFFLINE=1 is set.
-_tokenizer = AutoTokenizer.from_pretrained(EMBEDDING_MODEL)
+_tokenizer = AutoTokenizer.from_pretrained(EMBEDDING_MODEL, revision=EMBEDDING_REVISION)
 
 
 def _count_tokens(text: str) -> int:
